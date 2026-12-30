@@ -8,13 +8,22 @@
 <a href="https://alvei.alvei-apps.workers.dev/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/intro-dark.svg">
-    <img src="assets/intro-light.svg" width="100%" alt="I'm a software engineer building AI apps that read you books, answer from your notes and turn TikToks into notes">
+    <img src="assets/intro-light.svg" width="100%" alt="I'm a software engineer who takes products from idea to backlog, from backlog to sprint and from sprint to release. A board shows one idea split into five tasks that move together to release">
   </picture>
 </a>
 
-I'm Gustavo and I make apps at [Alvei](https://alvei.alvei-apps.workers.dev/), a small independent studio. What I enjoy most is artificial intelligence: getting models to run on a phone or a Mac, and building with AI every day. Most of my projects start from something I needed myself.
+I'm Gustavo and I make apps at [Alvei](https://alvei.alvei-apps.workers.dev/), a small independent studio. On most of my team projects I've been the project lead: I split the work into tasks, organize the team with Scrum and Kanban, and make sure the product ships on time. I've also worked on frontend, backend and DevOps, so I know what I'm asking the team for.
+
+Where I'm heading is product: deciding what's worth building and designing how it works.
 
 <br>
+
+<a href="https://github.com/GustavoD1?tab=repositories">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/products-dark.svg">
+    <img src="assets/products-light.svg" width="100%" alt="Products I've built">
+  </picture>
+</a>
 
 <a href="https://alvei.alvei-apps.workers.dev/verbo/">
   <picture>

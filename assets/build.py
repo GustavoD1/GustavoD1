@@ -20,10 +20,10 @@ SYS = Path("/System/Library/Fonts")
 THEMES = {
     "light": dict(ink="#1f2328", dim="#8c959f", soft="#59636e", steel="#6e7781", steel2="#afb8c1",
                   verbo="#ff7a8a", jade="#17795a", paper="#eef1f4", line="#c4ccd4",
-                  say=("#d4365a", "#17795a", "#0b7f8a"), rust="#c4552d", alvei="#17201c"),
+                  say=("#b35c00", "#d4365a", "#17795a"), rust="#c4552d", alvei="#17201c"),
     "dark": dict(ink="#f0f6fc", dim="#59636e", soft="#9198a1", steel="#8b949e", steel2="#59636e",
                  verbo="#ff7a8a", jade="#4fd1a5", paper="#1c222b", line="#3d444d",
-                 say=("#ff7a8a", "#4fd1a5", "#3fd0d8"), rust="#e8794a", alvei="#e6e9e3"),
+                 say=("#ffd166", "#ff7a8a", "#4fd1a5"), rust="#e8794a", alvei="#e6e9e3"),
 }
 RED, YELLOW = "#c8102e", "#ffb81c"  # colores oficiales de los discos de 25 y 15 kg
 
@@ -251,23 +251,68 @@ def tiktok(theme, c):
     svg("tiktok-viewer", theme, 1000, 220, "A TikTok becomes a note with what is said, shown and written on screen", "".join(css), "".join(body))
 
 
-# ---------------------------------------------------------------- presentación: la última línea va rotando
+# ---------------------------------------------------------------- presentación: la frase y el tablero avanzan juntos
 def intro(theme, c):
-    size, x, T, step = 74, 8, 10.5, 88
-    says = ["read you books.", "answer from your notes.", "turn TikToks into notes."]  # mismo orden y color que los proyectos
-    css, body, slot = [f".p{{animation:{T}s infinite cubic-bezier(.6,0,.2,1)}}"], [], 100 / len(says)
-    for i, line in enumerate(["I’m a software engineer", "building AI apps that"]):
+    size, x, T, step = 74, 8, 13, 88
+    says = ["idea to backlog.", "backlog to sprint.", "sprint to release."]
+    css, body, slot = [f".p,.c{{animation:{T}s infinite cubic-bezier(.6,0,.2,1)}}.still{{display:none}}"
+                       "@media (prefers-reduced-motion:reduce){.p{display:none}.still{display:inline}}"], [], 100 / 3
+    for i, line in enumerate(["I’m a software engineer", "who takes products from"]):
         body.append(f'<path d="{text(HEAVY, line, size, x, 74 + i * step)[0]}" fill="{c["ink"]}"/>')
-    body.append(f'<clipPath id="r"><rect x="0" y="{74 + 2 * step - 66}" width="1000" height="{step}"/></clipPath><g clip-path="url(#r)">')
+    base = 74 + 2 * step
+    body.append(f'<path class="still" d="{text(HEAVY, "idea to release.", size, x, base)[0]}" fill="{c["say"][2]}"/>'
+                f'<clipPath id="r"><rect x="0" y="{base - 66}" width="1000" height="{step}"/></clipPath><g clip-path="url(#r)">')
     for i, say in enumerate(says):
         a, b = i * slot, (i + 1) * slot
         inn, out, off = "transform:translateY(0)", f"transform:translateY(-{step}px)", f"transform:translateY({step}px)"
-        stops = ([(0, inn), (b - 5, inn), (b, out + ";animation-timing-function:step-end"), (b + .01, off), (95, off), (100, inn)] if i == 0 else
-                 [(0, off), (a - 5, off), (a, inn), (b - 5, inn), (b, out), (100, out)])
-        css.append(f".p{i}{{animation-name:p{i}}}" + frames(f"p{i}", sorted(dict(stops).items())))
+        stops = ([(0, inn), (b - 4, inn), (b, out + ";animation-timing-function:step-end"), (b + .01, off), (96, off), (100, inn)] if i == 0 else
+                 [(0, off), (a - 4, off), (a, inn), (b - 4, inn), (b, out), (100, out)])
+        css.append(f".p{i}{{animation-name:p{i}}}" + frames(f"p{i}", stops))
         body.append(f'<g class="p p{i}"{"" if i == 0 else f" transform={chr(34)}translate(0 {step}){chr(34)}"}>'
-                    f'<path d="{text(HEAVY, say, size, x, 74 + 2 * step)[0]}" fill="{c["say"][i]}"/></g>')
-    svg("intro", theme, 1000, 292, "I’m a software engineer building AI apps", "".join(css), "".join(body) + "</g>")
+                    f'<path d="{text(HEAVY, say, size, x, base)[0]}" fill="{c["say"][i]}"/></g>')
+    body.append("</g>")
+
+    # tablero: una idea se parte en cinco tareas, cada una con su responsable, y vuelven a juntarse como producto
+    cols, w, top, h, gap = [8, 260, 512, 764], 228, 372, 34, 8
+    for i, (cx, name) in enumerate(zip(cols, ["Idea", "Backlog", "Sprint", "Release"])):
+        body.append(f'<path d="{text(SANS_B, name, 32, cx, 346)[0]}" fill="{c["soft"]}"/>'
+                    f'<rect x="{cx}" y="{top - 12}" width="{w}" height="226" rx="10" fill="{c["paper"]}"/>')
+    people = ["#c8102e", "#ffb81c", "#ff7a8a", "#25c9d0", "#17a673"]
+    tight, tall = lambda i: top + 18 + i * h, lambda i: top + i * (h + gap)  # junto (idea, producto) y suelto (tareas)
+    order = [2, 0, 4, 1, 3]  # no todas las tareas acaban a la vez
+    pad, still = 12, [(3, 0), (3, 1), (2, 0), (2, 1), (1, 0)]  # still: columna y puesto sin animación
+    body.append('<g class="c all">')
+    for i, who in enumerate(people):
+        at = lambda col, y: f"transform:translate({cols[col] + pad}px,{y}px)"
+        k = order.index(i)
+        t1, t2, t3 = 7 + i * 2.2, 38 + k * 2.4, 68 + k * 2.2
+        css.append(f".c{i}{{animation-name:c{i}}}" + frames(f"c{i}", [
+            (0, at(0, tight(i))), (t1, at(0, tight(i))), (t1 + 6, at(1, tall(i))), (t2, at(1, tall(i))), (t2 + 6, at(2, tall(i))),
+            (t3, at(2, tall(i))), (t3 + 6, at(3, tight(i))), (100, at(3, tight(i)))]))
+        css.append(f".w{i}{{animation-name:w{i}}}" + frames(f"w{i}", [
+            (0, "opacity:0"), (t2 + 5, "opacity:0"), (t2 + 8, "opacity:1"), (t3 + 5, "opacity:1"), (t3 + 7, "opacity:0"), (100, "opacity:0")]))
+        body.append(f'<g class="c c{i}" transform="translate({cols[still[i][0]] + pad} {tall(still[i][1])})"><rect width="{w - 2 * pad}" height="{h}" rx="6" fill="#ffd166"/>'
+                    f'<rect x="12" y="13" width="{[96, 128, 74, 112, 88][i]}" height="8" rx="4" fill="#1f2328" fill-opacity=".55"/>'
+                    f'<circle class="c w{i}" cx="{w - 2 * pad - 19}" cy="{h / 2}" r="11" fill="{who}" stroke="#fff" stroke-width="2"/></g>')
+    bw, bh = w - 2 * pad, 5 * h
+    box = f'width="{bw}" height="{bh}" rx="6"'
+    css += [".idea{animation-name:idea}.done{animation-name:done}.tick{stroke-dasharray:1 3;animation-name:tick}.all{animation-name:all}",
+            frames("idea", [(0, "opacity:1"), (5, "opacity:1"), (7, "opacity:0"), (96.5, "opacity:0"), (99.5, "opacity:1"), (100, "opacity:1")]),
+            frames("done", [(0, "opacity:0"), (83.5, "opacity:0"), (86, "opacity:1"), (100, "opacity:1")]),
+            frames("tick", [(0, "stroke-dashoffset:1.2"), (85.5, "stroke-dashoffset:1.2"), (89, "stroke-dashoffset:0"), (100, "stroke-dashoffset:0")]),
+            frames("all", [(0, "opacity:1"), (96.5, "opacity:1"), (99.5, "opacity:0"), (100, "opacity:0")])]
+    y0 = tight(0)
+    body.append(f'<g class="c done" opacity="0"><rect x="{cols[3] + pad}" y="{y0}" {box} fill="#17a673" stroke="#17a673" stroke-width="3"/>'
+                f'<path class="c tick" pathLength="1" transform="translate({cols[3] + pad + bw / 2} {y0 + bh / 2})" d="M-32 2L-9 25L34 -24" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g></g>'
+                f'<g class="c idea" opacity="0"><rect x="{cols[0] + pad}" y="{y0}" {box} fill="#ffd166"/>'
+                f'<g transform="translate({cols[0] + pad + bw / 2} {y0 + bh / 2})" fill="none" stroke="#1f2328" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">'
+                '<path d="M-15 27C-15 14 -30 8 -30 -13A30 30 0 0 1 30 -13C30 8 15 14 15 27ZM-12 42H12"/></g></g>')
+    svg("intro", theme, 1000, 596, "I’m a software engineer who takes products from idea to release", "".join(css), "".join(body))
+
+
+# ---------------------------------------------------------------- título de la sección de productos
+def products(theme, c):
+    svg("products", theme, 1000, 96, "Products I’ve built", "", f'<path d="{text(HEAVY, "Products I’ve built", 60, 8, 66)[0]}" fill="{c["ink"]}"/>')
 
 
 # ---------------------------------------------------------------- lenguajes: macizos los que uso, a medio dibujar los que aprendo
@@ -309,6 +354,6 @@ def alvei(theme, c):
 
 
 for theme, colors in THEMES.items():
-    for draw in (hero, intro, verbo, kibo, tiktok, languages, alvei):
+    for draw in (hero, intro, products, verbo, kibo, tiktok, languages, alvei):
         draw(theme, colors)
 print(*sorted(f"{p.name} {p.stat().st_size // 1024} KB" for p in OUT.glob("*.svg")), sep="\n")
